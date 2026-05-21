@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>TechStore — Магазин компьютерной техники</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    :root {
+      --bg-body: #f4f6fa;
+      --text: #1e293b;
+      --card-bg: #ffffff;
+      --header-bg: rgba(255,255,255,0.96);
+      --sidebar-bg: #ffffff;
+      --search-bg: #f1f5f9;
+      --border: #eef2ff;
+      --footer-bg: #0f172a;
+      --shadow: 0 8px 20px rgba(0,0,0,0.05);
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+    }
+
+    body.dark {
+      --bg-body: #0f172a;
+      --text: #e2e8f0;
+      --card-bg: #1e293b;
+      --header-bg: rgba(30,41,59,0.96);
+      --sidebar-bg: #1e293b;
+      --search-bg: #334155;
+      --border: #334155;
+      --footer-bg: #020617;
+    }
+
+    body {
+      background: var(--bg-body);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: all 0.2s;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Шапка */
+    header {
+      background: var(--header-bg);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      cursor: pointer;
+    }
+
+    .logo i {
+      color: var(--primary);
+      margin-right: 5px;
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 400px;
+      display: flex;
+      background: var(--search-bg);
+      border-radius: 60px;
+      padding: 12px 18px;
+      gap: 10px;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: var(--search-bg);
+      padding: 10px 18px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .cart-count {
+      background: var(--primary);
+      color: white;
+      border-radius: 30px;
+      padding: 2px 8px;
+      font-size: 0.8rem;
+    }
+
+    /* Основной макет */
+    .main-layout {
+      display: flex;
+      gap: 30px;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+
+    .sidebar {
+      flex: 0 0 260px;
+      background: var(--sidebar-bg);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      align-self: start;
+      position: sticky;
+      top: 90px;
+    }
+
+    .category-list li {
+      padding: 12px 16px;
+      margin: 5px 0;
+      border-radius: 60px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .category-list li.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .price-filter {
+      margin-top: 25px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border);
+    }
+
+    .price-inputs {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .price-inputs input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 40px;
+      border: 1px solid var(--border);
+      background: var(--search-bg);
+      color: var(--text);
+    }
+
+    .apply-price {
+      background: var(--primary);
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 10px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .products-area {
+      flex: 1;
+    }
+
+    .tools-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .sort-select {
+      padding: 10px 20px;
+      border-radius: 60px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border-radius: 28px;
+      overflow: hidden;
+      transition: 0.25s;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 30px -12px rgba(0,0,0,0.15);
+    }
+
+    .product-img {
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .product-img img {
+      max-width: 85%;
+      max-height: 85%;
+      object-fit: contain;
+    }
+
+    .product-info {
+      padding: 18px;
+    }
+
+    .product-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .price {
+      font-weight: 800;
+      font-size: 1.4rem;
+      margin: 12px 0;
+      color: var(--primary);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .card-actions button {
+      flex: 1;
+      padding: 12px 0;
+      border-radius: 60px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .btn-cart {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-wishlist {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .btn-cart:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Пагинация */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 40px;
+    }
+
+    .pagination button {
+      padding: 10px 18px;
+      border-radius: 50px;
+      background: var(--card-bg);
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      color: var(--text);
+    }
+
+    .pagination button.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Блок отзывов - полностью по центру */
+.reviews-section {
+  margin: 60px 0 40px;
+  text-align: center;
+}
+
+.reviews-section h2 {
+  font-size: 1.8rem;
+  margin-bottom: 30px;
+}
+
+.reviews-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 25px;
+  margin-bottom: 40px;
+}
+
+.review-card {
+  background: var(--card-bg);
+  border-radius: 28px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  text-align: left;
+  width: 300px;
+  flex-shrink: 0;
+}
+
+.review-author {
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.review-stars {
+  margin: 8px 0;
+  color: #fbbf24;
+  font-size: 1rem;
+}
+
+.review-text {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.add-review-form {
+  max-width: 500px;
+  margin: 0 auto;
+  background: var(--card-bg);
+  border-radius: 32px;
+  padding: 25px;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.add-review-form h3 {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.add-review-form input,
+.add-review-form select,
+.add-review-form textarea {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 30px;
+  border: 1px solid var(--border);
+  background: var(--search-bg);
+  color: var(--text);
+}
+
+.add-review-form button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 40px;
+  cursor: pointer;
+  font-weight: 600;
+  display: block;
+  margin: 0 auto;
+}
+    /* Модальные окна */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      max-width: 700px;
+      width: 90%;
+      border-radius: 40px;
+      padding: 30px;
+      max-height: 85vh;
+      overflow: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .close-modal {
+      font-size: 28px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--text);
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .order-form input, .order-form textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      background: var(--search-bg);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Стили для избранного (сетка и кнопки) */
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+      margin-top: 10px;
+    }
+
+    .wishlist-item {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .wishlist-item .product-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .wishlist-item .price {
+      font-size: 1.2rem;
+      margin: 8px 0;
+    }
+
+    .wishlist-item button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 60px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .wishlist-cart-btn {
+      background: var(--primary);
+      color: white;
+    }
+
+    .wishlist-remove-btn {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    /* Футер */
+    footer {
+      background: var(--footer-bg);
+      color: #cbd5e1;
+      padding: 40px 0;
+      margin-top: 40px;
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 30px;
+      text-align: left;
+    }
+
+    .footer-content div h4 {
+      margin-bottom: 12px;
+      font-size: 1.2rem;
+    }
+
+    .footer-content a {
+      color: #cbd5e1;
+      text-decoration: none;
+    }
+
+    .footer-content a:hover {
+      color: white;
+    }
+
+    #goTopBtn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: none;
+      z-index: 99;
+    }
+
+    @media (max-width: 800px) {
+      .sidebar {
+        width: 100%;
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container header-inner">
+    <div class="logo" id="logoBtn"><i class="fas fa-microchip"></i> TechStore</div>
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Поиск товаров...">
+    </div>
+    <div class="header-actions">
+      <div class="icon-btn" id="wishlistBtn"><i class="fas fa-heart"></i> Избранное</div>
+      <div class="icon-btn" id="themeToggle"><i class="fas fa-moon"></i> Тема</div>
+      <div class="icon-btn" id="cartIconBtn"><i class="fas fa-shopping-cart"></i> Корзина <span id="cartCountBadge" class="cart-count">0</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container main-layout">
+    <aside class="sidebar">
+      <h3>Категории</h3>
+      <ul class="category-list" id="categoryList"></ul>
+      <div class="price-filter">
+        <h4>Цена (₽)</h4>
+        <div class="price-inputs">
+          <input type="number" id="minPrice" placeholder="от">
+          <input type="number" id="maxPrice" placeholder="до">
+        </div>
+        <button class="apply-price" id="applyPriceBtn">Применить</button>
+      </div>
+    </aside>
+    <div class="products-area">
+      <div class="tools-bar">
+        <div id="breadcrumbs">🏠 Главная</div>
+        <select id="sortSelect" class="sort-select">
+          <option value="default">Сортировка</option>
+          <option value="price-asc">Цена ↑</option>
+          <option value="price-desc">Цена ↓</option>
+          <option value="name-asc">Название А-Я</option>
+        </select>
+      </div>
+      <div class="products-grid" id="productsGrid"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+
+  <!-- Блок отзывов по центру -->
+  <div class="container reviews-section">
+    <h2>📢 Отзывы наших клиентов</h2>
+    <div class="reviews-grid" id="reviewsGrid"></div>
+    <div class="add-review-form">
+      <h3>Оставить отзыв</h3>
+      <input type="text" id="reviewName" placeholder="Ваше имя">
+      <select id="reviewRating">
+        <option value="5">★★★★★ (5)</option>
+        <option value="4">★★★★☆ (4)</option>
+        <option value="3">★★★☆☆ (3)</option>
+        <option value="2">★★☆☆☆ (2)</option>
+        <option value="1">★☆☆☆☆ (1)</option>
+      </select>
+      <textarea id="reviewMessage" rows="3" placeholder="Ваш отзыв..."></textarea>
+      <button id="submitReviewBtn">Отправить отзыв</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-content">
+      <div>
+        <h4>📞 Поддержка</h4>
+        <p>Телефон: <a href="tel:+78005553535">+7 (800) 555-35-35</a></p>
+        <p>Email: <a href="mailto:support@techstore.ru">support@techstore.ru</a></p>
+        <p>Часы работы: 10:00 – 20:00</p>
+      </div>
+      <div>
+        <h4>О магазине</h4>
+        <p>Комплектующие и ПК под заказ</p>
+        <p>Доставка по всей России</p>
+        <p>Гарантия 1 год</p>
+      </div>
+      <div>
+        <h4>Мы в соцсетях</h4>
+        <p><i class="fab fa-vk"></i> VKontakte</p>
+        <p><i class="fab fa-telegram"></i> Telegram</p>
+        <p><i class="fab fa-whatsapp"></i> WhatsApp</p>
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 30px;">
+      © 2026 TechStore — Дипломный проект. Все права защищены.
+    </div>
+  </div>
+</footer>
+
+<button id="goTopBtn"><i class="fas fa-arrow-up"></i></button>
+
+<!-- Модальные окна -->
+<div id="cartModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header"><h2>🛒 Корзина</h2><span class="close-modal">&times;</span></div>
+    <div id="cartItemsList"></div>
+    <div id="cartTotal" style="font-weight:800; margin:15px 0;"></div>
+    <button id="proceedToCheckout" class="btn-primary">Оформить заказ</button>
+  </div>
+</div>
+
+<div id="checkoutModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header"><h2>📋 Оформление заказа</h2><span class="close-modal">&times;</span></div>
+    <form id="orderForm" class="order-form">
+      <input type="text" id="fullName" placeholder="Ваше полное имя" required>
+      <input type="tel" id="phone" placeholder="Телефон" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="text" id="address" placeholder="Адрес доставки" required>
+      <textarea id="comment" rows="3" placeholder="Комментарий к заказу"></textarea>
+      <button type="submit" class="btn-primary">Подтвердить заказ</button>
+    </form>
+  </div>
+</div>
+
+<div id="wishlistModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header"><h2>❤️ Избранное</h2><span class="close-modal">&times;</span></div>
+    <div id="wishlistGrid" class="wishlist-grid"></div>
+  </div>
+</div>
+
+<script>
+  // ==================== ТОВАРЫ ====================
+  const productsCatalog = [
+    { id:1, name:"RTX 4060 Ti", price:38990, category:"gpu", desc:"8GB GDDR6, DLSS 3", img:"rtx4060ti.jpg" },
+    { id:2, name:"RTX 4070 Super", price:62990, category:"gpu", desc:"12GB GDDR6X", img:"rtx4070super.jpg" },
+    { id:3, name:"RTX 4080 Super", price:105990, category:"gpu", desc:"16GB 4K", img:"rtx4080super.jpg" },
+    { id:4, name:"RTX 4090", price:169990, category:"gpu", desc:"24GB флагман", img:"rtx4090.jpg" },
+    { id:5, name:"RX 7800 XT", price:57990, category:"gpu", desc:"16GB 1440p", img:"rx7800xt.jpg" },
+    { id:6, name:"RX 7900 XT", price:89990, category:"gpu", desc:"20GB ультра", img:"rx7900xt.jpg" },
+    { id:7, name:"Intel i5-14600K", price:27990, category:"cpu", desc:"14 ядер", img:"i5-14600k.jpg" },
+    { id:8, name:"Intel i7-14700K", price:42990, category:"cpu", desc:"20 ядер", img:"i7-14700k.jpg" },
+    { id:9, name:"Intel i9-14900K", price:57990, category:"cpu", desc:"24 ядра", img:"i9-14900k.jpg" },
+    { id:10, name:"Ryzen 5 7600X", price:19990, category:"cpu", desc:"6 ядер AM5", img:"ryzen5-7600x.jpg" },
+    { id:11, name:"Ryzen 7 7800X3D", price:38990, category:"cpu", desc:"8 ядер 3D", img:"ryzen7-7800x3d.jpg" },
+    { id:12, name:"Ryzen 9 7950X", price:54990, category:"cpu", desc:"16 ядер", img:"ryzen9-7950x.jpg" },
+    { id:13, name:"Корпус Cougar MX410", price:4590, category:"case", desc:"Mesh ARGB", img:"case_cougar.jpg" },
+    { id:14, name:"Корпус Deepcool CC560", price:3990, category:"case", desc:"4 вентилятора", img:"case_deepcool.jpg" },
+    { id:15, name:"Корпус Lian Li 216", price:8990, category:"case", desc:"Стекло", img:"case_lianli.jpg" },
+    { id:16, name:"Корпус Fractal Pop Air", price:7490, category:"case", desc:"Компактный", img:"case_fractal.jpg" },
+    { id:17, name:"Кулер Deepcool AK620", price:4590, category:"cooler", desc:"Воздушный", img:"cooler_ak620.jpg" },
+    { id:18, name:"Arctic Liquid Freezer II 240", price:7890, category:"cooler", desc:"240mm AIO", img:"aio_arctic.jpg" },
+    { id:19, name:"Noctua NH-D15", price:8990, category:"cooler", desc:"Топ-класс", img:"cooler_noctua.jpg" },
+    { id:20, name:"ID-Cooling SE-214", price:1790, category:"cooler", desc:"ARGB бюджет", img:"cooler_id.jpg" },
+    { id:21, name:"БП Deepcool 750W Gold", price:8490, category:"psu", desc:"Модульный", img:"psu_deepcool.jpg" },
+    { id:22, name:"БП Cougar GEX 850W", price:9990, category:"psu", desc:"850W Gold", img:"psu_cougar.jpg" },
+    { id:23, name:"БП Corsair RM850e", price:12990, category:"psu", desc:"850W тихий", img:"psu_corsair.jpg" },
+    { id:24, name:"БП be quiet! 650W", price:5490, category:"psu", desc:"Bronze", img:"psu_bequiet.jpg" },
+    { id:25, name:"МП MSI B760 Tomahawk", price:15490, category:"mb", desc:"DDR5 PCIe 5.0", img:"mb_msi.jpg" },
+    { id:26, name:"МП ASUS ROG B650-A", price:18990, category:"mb", desc:"AM5", img:"mb_asus.jpg" },
+    { id:27, name:"МП Gigabyte Z790", price:22990, category:"mb", desc:"PCIe 5.0", img:"mb_gigabyte.jpg" },
+    { id:28, name:"МП ASRock B550", price:11990, category:"mb", desc:"AM4", img:"mb_asrock.jpg" },
+    { id:29, name:"RAM Kingston 32GB DDR5", price:11990, category:"ram", desc:"6000MHz RGB", img:"ram_kingston.jpg" },
+    { id:30, name:"RAM Corsair 16GB DDR4", price:4490, category:"ram", desc:"3200MHz", img:"ram_corsair.jpg" },
+    { id:31, name:"RAM G.Skill 32GB DDR5", price:13990, category:"ram", desc:"6400MHz", img:"ram_gskill.jpg" },
+    { id:32, name:"RAM Samsung 16GB DDR5", price:4990, category:"ram", desc:"4800MHz", img:"ram_samsung.jpg" }
+  ];
+
+  let products = [...productsCatalog];
+  let cart = [];
+  let wishlist = [];
+  let currentCategory = "all";
+  let currentSearch = "";
+  let minPrice = 0, maxPrice = 200000;
+  let currentSort = "default";
+  let currentPage = 1;
+  const perPage = 12;
+
+  // Отзывы (10 готовых + пользовательские)
+  let reviews = [
+    { author: "Алексей К.", rating: 5, text: "Отличный магазин! Заказал RTX 4070 Super, пришла быстро, работает идеально." },
+    { author: "Мария С.", rating: 5, text: "Собирала компьютер под ключ, ребята помогли с выбором, цена приятная. Всё супер!" },
+    { author: "Дмитрий В.", rating: 4, text: "Купил корпус Lian Li, очень качественный, но доставка на день позже." },
+    { author: "Елена П.", rating: 5, text: "Оперативная память работает отлично, спасибо за быструю отправку." },
+    { author: "Игорь Н.", rating: 4, text: "Блок питания хороший, тихий. Немного дороговато, но качество радует." },
+    { author: "Светлана К.", rating: 5, text: "Заказывала процессор Ryzen 7800X3D, приехал в идеальной упаковке. Рекомендую!" },
+    { author: "Артём М.", rating: 5, text: "Магазин с отличным ассортиментом. Корзина удобная, оформил заказ за пару минут." },
+    { author: "Ольга Д.", rating: 4, text: "Кулер Noctua очень тихий, но огромный. Учтите размеры корпуса." },
+    { author: "Сергей Л.", rating: 5, text: "Заказываю здесь уже третий раз, всё приходит целым и вовремя. Спасибо!" },
+    { author: "Анна Ж.", rating: 5, text: "Сайт удобный, тёмная тема классная. Поддержка ответила быстро." }
+  ];
+
+  // Загрузка/сохранение данных
+  function loadData() {
+    const data = localStorage.getItem("techstore_final");
+    if (data) {
+      try {
+        let d = JSON.parse(data);
+        cart = d.cart || [];
+        wishlist = d.wishlist || [];
+        reviews = d.reviews || reviews;
+      } catch(e) {}
+    }
+    renderAll();
+  }
+
+  function saveData() {
+    localStorage.setItem("techstore_final", JSON.stringify({ cart, wishlist, reviews }));
+  }
+
+  // Рендер категорий со счётчиками
+  function renderCategories() {
+    const cats = ["all","gpu","cpu","case","cooler","psu","mb","ram"];
+    const names = {all:"Все товары", gpu:"Видеокарты", cpu:"Процессоры", case:"Корпуса", cooler:"Охлаждение", psu:"Блоки питания", mb:"Материнские платы", ram:"Оперативная память"};
+    let html = "";
+    for (let cat of cats) {
+      let count = cat === "all" ? products.length : products.filter(p => p.category === cat).length;
+      html += `<li data-category="${cat}" class="${currentCategory === cat ? 'active' : ''}"><i class="fas fa-microchip"></i> ${names[cat]} (${count})</li>`;
+    }
+    document.getElementById("categoryList").innerHTML = html;
+    document.querySelectorAll("#categoryList li").forEach(li => {
+      li.addEventListener("click", () => {
+        currentCategory = li.dataset.category;
+        currentPage = 1;
+        renderAll();
+      });
+    });
+  }
+
+  function getFiltered() {
+    let filtered = [...products];
+    if (currentCategory !== "all") filtered = filtered.filter(p => p.category === currentCategory);
+    if (currentSearch) filtered = filtered.filter(p => p.name.toLowerCase().includes(currentSearch) || p.desc.toLowerCase().includes(currentSearch));
+    filtered = filtered.filter(p => p.price >= minPrice && p.price <= maxPrice);
+    if (currentSort === "price-asc") filtered.sort((a,b) => a.price - b.price);
+    else if (currentSort === "price-desc") filtered.sort((a,b) => b.price - a.price);
+    else if (currentSort === "name-asc") filtered.sort((a,b) => a.name.localeCompare(b.name));
+    return filtered;
+  }
+
+  function renderProducts() {
+    let filtered = getFiltered();
+    let totalPages = Math.ceil(filtered.length / perPage);
+    if (currentPage > totalPages) currentPage = totalPages || 1;
+    let start = (currentPage - 1) * perPage;
+    let pageItems = filtered.slice(start, start + perPage);
+    const grid = document.getElementById("productsGrid");
+    if (!pageItems.length) {
+      grid.innerHTML = "<div style='text-align:center; padding:40px;'>Товаров не найдено</div>";
+      return;
+    }
+    grid.innerHTML = pageItems.map(p => `
+      <div class="product-card" data-id="${p.id}">
+        <div class="product-img"><img src="images/${p.img}" onerror="this.parentElement.innerHTML='<i class=\'fas fa-microchip\' style=\'font-size:3rem;\'></i>';"></div>
+        <div class="product-info">
+          <div class="product-title">${p.name}</div>
+          <div class="price">${p.price.toLocaleString()} ₽</div>
+          <div class="card-actions">
+            <button class="btn-cart add-to-cart" data-id="${p.id}"><i class="fas fa-cart-plus"></i> В корзину</button>
+            <button class="btn-wishlist wishlist-btn" data-id="${p.id}"><i class="fas fa-heart"></i></button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    document.querySelectorAll('.add-to-cart').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); addToCart(+btn.dataset.id); }));
+    document.querySelectorAll('.wishlist-btn').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); toggleWishlist(+btn.dataset.id); }));
+    // Пагинация
+    let pagHtml = "";
+    for (let i = 1; i <= totalPages; i++) {
+      pagHtml += `<button class="${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+    }
+    document.getElementById("pagination").innerHTML = pagHtml;
+    document.querySelectorAll("#pagination button").forEach(btn => {
+      btn.addEventListener("click", () => { currentPage = +btn.dataset.page; renderAll(); });
+    });
+  }
+
+  function addToCart(id) {
+    let item = cart.find(i => i.id === id);
+    if (item) item.qty++;
+    else cart.push({ id, qty: 1 });
+    saveData();
+    updateCartBadge();
+    showToast("✅ Добавлено в корзину");
+    renderAll();
+  }
+
+  function updateCartBadge() {
+    document.getElementById("cartCountBadge").innerText = cart.reduce((s,i) => s + i.qty, 0);
+  }
+
+  function toggleWishlist(id) {
+    if (wishlist.includes(id)) {
+      wishlist = wishlist.filter(i => i !== id);
+      showToast("❤️ Удалено из избранного");
+    } else {
+      wishlist.push(id);
+      showToast("❤️ Добавлено в избранное");
+    }
+    saveData();
+    renderAll();
+  }
+
+  function showToast(msg) {
+    let t = document.createElement("div");
+    t.innerText = msg;
+    t.style.position = "fixed";
+    t.style.bottom = "80px";
+    t.style.right = "20px";
+    t.style.background = "#1e293b";
+    t.style.color = "white";
+    t.style.padding = "12px 20px";
+    t.style.borderRadius = "50px";
+    t.style.zIndex = "9999";
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2000);
+  }
+
+  // Корзина модалка
+  function openCart() {
+    let container = document.getElementById("cartItemsList");
+    if (cart.length === 0) container.innerHTML = "<div style='text-align:center'>Корзина пуста</div>";
+    else {
+      let html = "";
+      let total = 0;
+      cart.forEach(item => {
+        let prod = products.find(p => p.id === item.id);
+        if (prod) {
+          let sum = prod.price * item.qty;
+          total += sum;
+          html += `<div class="cart-item"><div><strong>${prod.name}</strong> x ${item.qty}</div><div>${sum.toLocaleString()} ₽ <button class="remove-item" data-id="${item.id}">🗑️</button></div></div>`;
+        }
+      });
+      container.innerHTML = html;
+      document.getElementById("cartTotal").innerHTML = `<strong>Итого: ${total.toLocaleString()} ₽</strong>`;
+      document.querySelectorAll(".remove-item").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          let id = +btn.dataset.id;
+          cart = cart.filter(i => i.id !== id);
+          saveData();
+          updateCartBadge();
+          openCart();
+        });
+      });
+    }
+    document.getElementById("cartModal").style.display = "flex";
+  }
+
+  // Избранное (красивая сетка и кнопки)
+  function openWishlistModal() {
+    const grid = document.getElementById("wishlistGrid");
+    if (wishlist.length === 0) {
+      grid.innerHTML = "<div style='text-align:center'>Нет избранных товаров</div>";
+    } else {
+      grid.innerHTML = wishlist.map(id => {
+        let p = products.find(pr => pr.id === id);
+        if (!p) return "";
+        return `
+          <div class="wishlist-item">
+            <div class="product-title">${p.name}</div>
+            <div class="price">${p.price.toLocaleString()} ₽</div>
+            <button class="wishlist-cart-btn add-to-cart-wishlist" data-id="${p.id}"><i class="fas fa-cart-plus"></i> В корзину</button>
+            <button class="wishlist-remove-btn remove-wishlist-btn" data-id="${p.id}"><i class="fas fa-trash-alt"></i> Удалить</button>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll(".add-to-cart-wishlist").forEach(btn => {
+        btn.addEventListener("click", (e) => { addToCart(+btn.dataset.id); openWishlistModal(); });
+      });
+      document.querySelectorAll(".remove-wishlist-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => { toggleWishlist(+btn.dataset.id); openWishlistModal(); });
+      });
+    }
+    document.getElementById("wishlistModal").style.display = "flex";
+  }
+
+  // Отзывы: рендер и добавление
+  function renderReviews() {
+    const container = document.getElementById("reviewsGrid");
+    if (!container) return;
+    container.innerHTML = reviews.map(r => `
+      <div class="review-card">
+        <div class="review-author"><i class="fas fa-user-circle"></i> ${escapeHtml(r.author)}</div>
+        <div class="review-stars">${getStars(r.rating)} ${r.rating}/5</div>
+        <div class="review-text">${escapeHtml(r.text)}</div>
+      </div>
+    `).join("");
+  }
+
+  function getStars(rating) {
+    let full = Math.floor(rating);
+    let empty = 5 - full;
+    return '<i class="fas fa-star"></i>'.repeat(full) + '<i class="far fa-star"></i>'.repeat(empty);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  function addReview() {
+    let author = document.getElementById("reviewName").value.trim();
+    let rating = parseInt(document.getElementById("reviewRating").value);
+    let text = document.getElementById("reviewMessage").value.trim();
+    if (!author || !text) {
+      alert("Заполните имя и текст отзыва");
+      return;
+    }
+    reviews.unshift({ author, rating, text });
+    saveData();
+    renderReviews();
+    document.getElementById("reviewName").value = "";
+    document.getElementById("reviewMessage").value = "";
+    showToast("Спасибо за отзыв!");
+  }
+
+  function renderAll() {
+    renderCategories();
+    renderProducts();
+    updateCartBadge();
+    renderReviews();
+    document.getElementById("breadcrumbs").innerHTML = `🏠 Главная ${currentCategory !== "all" ? `› ${currentCategory}` : ""} ${currentSearch ? `› Поиск: ${currentSearch}` : ""}`;
+  }
+
+  // Инициализация модалок и событий
+  function initModals() {
+    document.getElementById("cartIconBtn").onclick = openCart;
+    document.getElementById("wishlistBtn").onclick = openWishlistModal;
+    document.getElementById("logoBtn").onclick = () => { currentCategory = "all"; currentSearch = ""; minPrice = 0; maxPrice = 200000; currentPage = 1; renderAll(); };
+    document.querySelectorAll(".modal .close-modal").forEach(btn => {
+      btn.onclick = () => btn.closest(".modal").style.display = "none";
+    });
+    document.getElementById("proceedToCheckout").onclick = () => {
+      document.getElementById("cartModal").style.display = "none";
+      document.getElementById("checkoutModal").style.display = "flex";
+    };
+    document.getElementById("orderForm").onsubmit = (e) => {
+      e.preventDefault();
+      let name = document.getElementById("fullName").value;
+      let phone = document.getElementById("phone").value;
+      let email = document.getElementById("email").value;
+      let addr = document.getElementById("address").value;
+      if (!name || !phone || !email || !addr) {
+        alert("Заполните все поля!");
+        return;
+      }
+      alert(`✅ Заказ оформлен!\nИмя: ${name}\nТелефон: ${phone}\nEmail: ${email}\nАдрес: ${addr}\nКомментарий: ${document.getElementById("comment").value}\n\nСпасибо за покупку!`);
+      cart = [];
+      saveData();
+      updateCartBadge();
+      document.getElementById("checkoutModal").style.display = "none";
+      renderAll();
+    };
+    document.getElementById("submitReviewBtn").onclick = addReview;
+  }
+
+  // Темная тема, кнопка наверх, фильтры
+  function initTheme() {
+    if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark");
+    document.getElementById("themeToggle").onclick = () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+    };
+  }
+
+  window.onscroll = () => {
+    let btn = document.getElementById("goTopBtn");
+    if (btn) btn.style.display = window.scrollY > 500 ? "flex" : "none";
+  };
+  document.getElementById("goTopBtn").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  document.getElementById("applyPriceBtn").onclick = () => {
+    minPrice = +document.getElementById("minPrice").value || 0;
+    maxPrice = +document.getElementById("maxPrice").value || 200000;
+    currentPage = 1;
+    renderAll();
+  };
+  document.getElementById("sortSelect").onchange = (e) => {
+    currentSort = e.target.value;
+    renderAll();
+  };
+  document.getElementById("searchInput").oninput = (e) => {
+    currentSearch = e.target.value.toLowerCase();
+    currentPage = 1;
+    renderAll();
+  };
+
+  loadData();
+  initTheme();
+  initModals();
+</script>
+</body>
+</html>
